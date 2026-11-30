@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#151e3b"><title>معلّم التفكير العليا | سيف الحربي</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+<link rel="stylesheet" href="./styles.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+<script defer src="./math.js"></script><script defer src="./content.js"></script><script defer src="./ai.js"></script><script defer src="./chat-limit.js"></script><script defer src="./app.js"></script>
+</head>
+<body>
+<header class="top wrap"><a class="brand" href="#home"><span aria-hidden="true">∑</span> معلّم التفكير العليا</a><div class="top-actions"><span class="name">سيف الحربي</span><button id="theme" type="button" aria-pressed="false">◐ الوضع الداكن</button><button id="key-open" type="button">إعدادات Gemini</button></div></header>
+<main class="wrap" id="main">
+<section class="hero" id="home"><div class="hero-copy"><div class="eyebrow">رياضيات • الفصل الثالث</div><h1>فكّر في خطواتك.</h1><p>تعلّم كثيرات الحدود ودوالها، جرّب الحل بنفسك، واكتشف أين يمكن أن تتحسّن طريقتك.</p><a class="primary" href="#lessons">ابدأ التعلّم ←</a></div><div class="hero-art" aria-hidden="true"><span>Δ</span><span>i²</span><span>ƒ(x)</span></div></section>
+<nav class="jump" aria-label="أقسام الموقع"><a href="#lessons">الدروس</a><a href="#mistakes">اكتشف الخطأ</a><a href="#review">بطاقات مراجعة</a><a href="#solutions">حلولي</a></nav>
+<section class="progress panel" aria-labelledby="progress-title"><div><strong id="progress-title">تقدّمك في هذه الجلسة</strong><p id="progress-text"></p></div><progress id="progress" value="0" max="6" aria-labelledby="progress-title"></progress><div id="badges" aria-live="polite"></div></section>
+<section id="lessons"><div class="eyebrow">مسار التعلّم</div><h2>اختر الدرس</h2><div id="lesson-nav" class="lesson-nav"></div><div id="lesson"></div></section>
+<section id="mistakes"><div class="eyebrow">مهارات التفكير العليا</div><h2>اكتشف الخطأ</h2><p>حدّد سبب أول خطوة خاطئة، ثم افتح التصحيح للتأكد.</p><div id="mistake-list" class="grid"></div></section>
+<section id="review"><div class="eyebrow">قبل الاختبار</div><h2>بطاقات مراجعة</h2><div id="review-list" class="grid"></div></section>
+<section id="solutions" class="panel"><div class="eyebrow">ملف الطالب</div><h2>حلولي</h2><div id="solutions-list"></div></section>
+</main>
+<footer class="wrap"><strong>سيف الحربي</strong><span>أُعدّ بمساعدة Codex وGemini</span></footer>
+<button id="chat-open" class="primary floating" aria-expanded="false" aria-controls="chat">💬 اسأل المعلّم</button>
+<aside id="chat" class="panel chat" hidden aria-label="المساعد التعليمي"><div class="row"><strong>مساعد التفكير</strong><button id="chat-close" aria-label="إغلاق المساعد">✕</button></div><p class="muted" id="chat-topic"></p><p class="muted" id="chat-quota" role="status"></p><div id="messages" role="log" aria-live="polite"></div><form id="chat-form"><label for="chat-exercise">اختر سؤالًا من الكتاب</label><select id="chat-exercise"></select><div id="chat-expr"></div><label for="chat-input">وش الخطوة اللي وقفت عندها؟</label><input id="chat-input" maxlength="600" required autocomplete="off"><button type="submit" class="primary">إرسال</button></form></aside>
+<dialog id="key-dialog"><form id="key-form"><h2>إعدادات Gemini</h2><p>المفتاح يبقى في ذاكرة الصفحة حتى إغلاقها أو إعادة تحميلها. عند طلب التحليل أو المحادثة، يرسل الموقع المدخلات إلى Google Gemini، فخلّها متعلقة بالرياضيات فقط.</p><label for="key">مفتاح Gemini API</label><input id="key" type="password" autocomplete="off" spellcheck="false" maxlength="200"><div class="top-actions"><button type="submit" class="primary">استخدام المفتاح</button><button type="button" id="key-clear">حذف المفتاح</button><button type="button" id="key-close">إغلاق</button></div></form></dialog>
+<p id="notice" class="sr" role="status"></p>
+</body></html>
