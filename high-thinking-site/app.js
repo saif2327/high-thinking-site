@@ -6,12 +6,12 @@ const App=(()=>{
   const math=value=>value?'<span class="math" dir="ltr" data-tex="'+esc(value)+'">'+esc(value)+'</span>':'';
   const steps=items=>'<ol>'+items.map(item=>'<li>'+esc(item.text)+math(item.tex)+'</li>').join('')+'</ol>';
   const lessonTabs=['تعلّم','حلّ بنفسك','حلّل تفكيري','الحاسبة'];
-  const reviewTabs=['تدريب مختلط','اكتشف الخطأ','بطاقات مراجعة','حلولي'];
+  const reviewTabs=['اختبار الدرسين','تدريب مختلط','اكتشف الخطأ','بطاقات مراجعة','حلولي'];
   const allBook=mixedItems();
   const state={
     name:'',view:'home',tab:0,method:0,drafts:new Map(),attempted:new Set(),
     results:new Map(),busy:new Set(),analysisChoice:new Map(),calc:new Map(),
-    generated:[],mistakes:new Map()
+    generated:[],mistakes:new Map(),quizAnswers:new Map(),quizReport:null
   };
   const currentLesson=()=>LESSONS.find(lesson=>lesson.id===state.view)||null;
   const keyOf=(lesson,item)=>lesson.id+':'+item.id;
@@ -66,8 +66,8 @@ const App=(()=>{
     }
   }
   function home(){
-    const choices=LESSONS.map(lesson=>({id:lesson.id,title:lesson.number+' '+lesson.title,summary:lesson.summary,icon:lesson.icon}));
-    choices.push({id:'review',title:'تدريب على الدرسين ومراجعة',summary:'تمارين مختلطة، بطاقات القوانين، ومسائل محلولة.',icon:'✓'});
+    const choices=LESSONS.map(lesson=>({id:lesson.id,title:lesson.title,summary:lesson.summary,icon:lesson.icon}));
+    choices.push({id:'review',title:'مراجعة واختبار للدرسين',summary:'اختبار قصير، تدريب مختلط، وبطاقات مراجعة.',icon:'✓'});
     return '<div class="home-intro"><h1 id="view-title" tabindex="-1">أهلًا '+esc(state.name)+'</h1><p class="muted">اختر درسًا أو اختبر فهمك في التدريب والمراجعة.</p></div>'+
       '<div class="grid">'+choices.map(choice=>'<button class="tile" data-view="'+choice.id+'">'+
       '<span class="tile-icon" aria-hidden="true">'+esc(choice.icon)+'</span><span class="tile-title">'+esc(choice.title)+'</span>'+
@@ -276,6 +276,39 @@ const App=(()=>{
     $('tab-3').focus({preventScroll:true});
   }
 
+  function quiz(){
+    const report=state.quizReport;
+    const score=report
+      ?'<div class="result" id="quiz-score" role="status" tabindex="-1"><strong>نتيجتك '+report.score+' من '+report.total+'</strong></div>'
+      :'';
+    return '<p class="muted">ستة أسئلة من الدرسين. اكتب الإجابات ثم اضغط «سلّم الاختبار» لتظهر نتيجتك.</p>'+
+      score+'<form id="quiz-form" novalidate><div class="grid two">'+Quiz.questions.map(({key,item,lesson},index)=>{
+        const graded=report?.feedback.find(response=>response.key===key);
+        const status=graded?.status==='correct'?'إجابتك صحيحة.':
+          graded?.status==='unreadable'?'صيغة الإجابة غير واضحة.':'إجابتك غير صحيحة.';
+        return '<article class="paper quiz-question"><h2>السؤال '+(index+1)+'</h2><p class="muted">'+esc(lesson.title)+'</p>'+
+          math(build(item).expr)+'<label for="quiz-'+esc(key)+'">الإجابة النهائية</label>'+
+          '<input id="quiz-'+esc(key)+'" data-quiz-answer="'+esc(key)+'" dir="ltr" autocomplete="off" maxlength="250" required value="'+
+          esc(state.quizAnswers.get(key))+'"'+(report?' readonly':'')+'>'+
+          (graded?'<p class="quiz-verdict">'+esc(status)+'</p>'+
+            (graded.guidance?'<p class="muted">'+esc(graded.guidance)+'</p>':'')+
+            '<div class="result">الإجابة النموذجية'+math(graded.reference.answer)+'</div>':'')+'</article>';
+      }).join('')+'</div><p id="quiz-message" class="error" role="alert"></p><div class="row calc-actions">'+
+      (report?'<button class="primary" type="button" data-retry-quiz>أعد الاختبار</button>':
+        '<button class="primary" type="submit">سلّم الاختبار</button>')+'</div></form>';
+  }
+  function gradeQuiz(){
+    const result=Quiz.grade(state.quizAnswers);
+    if(result.missing){
+      $('quiz-message').textContent='أكمل الإجابات كلها قبل تسليم الاختبار.';
+      $('quiz-'+result.missing).focus();
+      return;
+    }
+    state.quizReport=result;
+    render();
+    $('quiz-score').focus();
+  }
+
   function practice(){
     const mixed=allExercises();
     return '<div class="row generator-actions" aria-label="ولّد تمرينًا">'+LESSONS.map(lesson=>
@@ -351,8 +384,8 @@ const App=(()=>{
         ()=>analysisPanel(lesson),()=>calculator(lesson)][state.tab]();
       view.innerHTML=layout(lesson.number+' '+lesson.title,lesson.summary,lessonTabs,body);
     }else if(state.view==='review'){
-      const body=[practice,mistakes,cards,solutions][state.tab]();
-      view.innerHTML=layout('تدريب على الدرسين ومراجعة','',reviewTabs,body);
+      const body=[quiz,practice,mistakes,cards,solutions][state.tab]();
+      view.innerHTML=layout('مراجعة واختبار للدرسين','',reviewTabs,body);
     }else view.innerHTML=home();
     journey();
     typeset(view);
@@ -403,6 +436,11 @@ const App=(()=>{
       state.calc.delete(currentLesson().id);
       render();
       $('view').querySelector('[data-reset-calc]').focus({preventScroll:true});
+    }else if(button.hasAttribute('data-retry-quiz')){
+      state.quizAnswers.clear();
+      state.quizReport=null;
+      render();
+      $('quiz-'+Quiz.questions[0].key).focus();
     }else if(button.dataset.generate)insertExercise(button.dataset.generate);
     else if(button.hasAttribute('data-hint')){
       const form=button.closest('[data-exercise]'), saved=draft(form.dataset.exercise);
@@ -421,6 +459,11 @@ const App=(()=>{
   });
   $('view').addEventListener('input',event=>{
     const field=event.target;
+    if(field.dataset.quizAnswer){
+      state.quizAnswers.set(field.dataset.quizAnswer,field.value);
+      $('quiz-message').textContent='';
+      return;
+    }
     const exerciseForm=field.closest('[data-exercise]');
     if(exerciseForm&&['work','answer'].includes(field.name)){
       const key=exerciseForm.dataset.exercise;
@@ -451,7 +494,8 @@ const App=(()=>{
   });
   $('view').addEventListener('submit',event=>{
     event.preventDefault();
-    if(event.target.id==='calc-form')calculate(currentLesson(),event.target);
+    if(event.target.id==='quiz-form')gradeQuiz();
+    else if(event.target.id==='calc-form')calculate(currentLesson(),event.target);
     else if(event.target.dataset.exercise)void analyze(event.target.dataset.exercise);
   });
 

@@ -165,3 +165,21 @@ test('quota remains at ten successful replies across tabs and resets in Riyadh',
   now=Date.parse('2026-12-03T21:00:00Z');
   assert.equal((await right.status()).remaining,10);
 });
+
+test('six-question quiz requires completion and scores both lessons',()=>{
+  const {Quiz}=load(['math.js','content.js','local-answers.js','quiz.js'],'Quiz');
+  assert.equal(Quiz.questions.length,6);
+  assert.deepEqual(Array.from(Quiz.questions,q=>q.lesson.id),['complex','division','complex','division','complex','division']);
+  const answers=new Map();
+  assert.equal(Quiz.grade(answers).missing,'complex:5A');
+  const values=['-١-٢i','x+10','٥+٤i','2x²-3x+5','-i','3x²-2x+7'];
+  Quiz.questions.forEach((q,i)=>answers.set(q.key,values[i]));
+  assert.equal(Quiz.grade(answers).score,6);
+  answers.set('complex:5B','3+8i');
+  answers.set('division:4A','كتبت حلي');
+  const reviewed=Quiz.grade(answers);
+  assert.equal(reviewed.score,4);
+  assert.equal(reviewed.feedback[2].reference.answer,'5+4i');
+  assert.equal(reviewed.feedback[2].status,'incorrect');
+  assert.equal(reviewed.feedback[3].status,'unreadable');
+});

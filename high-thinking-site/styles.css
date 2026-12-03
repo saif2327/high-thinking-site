@@ -114,7 +114,11 @@ details[open] summary{margin-bottom:.65rem}
 .radio-choice{display:flex;align-items:flex-start;gap:.5rem;font-weight:400}
 .radio-choice input{width:auto;margin-top:.4rem}
 .review-card{border-top:3px solid var(--mint-ink)}
-.footer{padding-block:1rem 4.5rem;color:var(--muted);border-top:1px solid var(--line)}
+.footer{display:flex;flex-wrap:wrap;gap:.35rem 1rem;justify-content:space-between;padding-block:1rem 4.5rem;color:var(--muted);border-top:1px solid var(--line)}
+.subject-teacher{margin-inline-start:auto;text-align:left;color:var(--ink)}
+.quiz-question{min-width:0}
+.quiz-question h2{font-size:1.1rem}
+.quiz-verdict{margin-block:.65rem .15rem;font-weight:700}
 .fab,.chat{position:fixed;inset-inline-end:17px;z-index:3}
 .fab{bottom:16px;box-shadow:var(--shadow)}
 .chat{bottom:69px;width:min(380px,calc(100vw - 34px));max-height:min(76dvh,calc(100dvh - 78px));overflow:auto}

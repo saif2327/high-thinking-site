@@ -18,6 +18,7 @@
   <script defer src="./local-answers.js"></script>
   <script defer src="./ai.js"></script>
   <script defer src="./chat-limit.js"></script>
+  <script defer src="./quiz.js"></script>
   <script defer src="./app.js"></script>
   <script defer src="./chat.js"></script>
 </head>
@@ -69,7 +70,10 @@
     </div>
   </main>
 
-  <footer class="shell footer">أُعدّ بمساعدة Codex وGemini</footer>
+  <footer class="shell footer">
+    <span>أُعدّ بمساعدة Codex وGemini</span>
+    <strong class="subject-teacher">معلّم المادة · عادل الصبحي</strong>
+  </footer>
 
   <button type="button" id="chat-open" class="primary fab" hidden aria-expanded="false" aria-controls="chat">اسأل المعلّم</button>
   <aside id="chat" class="chat paper" aria-labelledby="chat-heading" hidden>
