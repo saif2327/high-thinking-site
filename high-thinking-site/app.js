@@ -257,18 +257,14 @@ const App=(()=>{
     const score=report
       ?'<div class="result" id="quiz-score" role="status" tabindex="-1"><strong>نتيجتك '+report.score+' من '+report.total+'</strong></div>'
       :'';
-    return '<p class="muted">ستة أسئلة من الدرسين. اكتب الإجابات ثم اضغط «سلّم الاختبار» لتظهر نتيجتك.</p>'+
-      score+'<form id="quiz-form" novalidate><div class="grid two">'+Quiz.questions.map(({key,item,lesson},index)=>{
-        const graded=report?.feedback.find(response=>response.key===key);
-        const status=graded?.status==='correct'?'إجابتك صحيحة.':
-          graded?.status==='unreadable'?'صيغة الإجابة غير واضحة.':'إجابتك غير صحيحة.';
-        return '<article class="paper quiz-question"><h2>السؤال '+(index+1)+'</h2><p class="muted">'+esc(lesson.title)+'</p>'+
-          math(build(item).expr)+'<label for="quiz-'+esc(key)+'">الإجابة النهائية</label>'+
-          '<input id="quiz-'+esc(key)+'" data-quiz-answer="'+esc(key)+'" dir="ltr" autocomplete="off" maxlength="250" required value="'+
-          esc(state.quizAnswers.get(key))+'"'+(report?' readonly':'')+'>'+
-          (graded?'<p class="quiz-verdict">'+esc(status)+'</p>'+
-            (graded.guidance?'<p class="muted">'+esc(graded.guidance)+'</p>':'')+
-            '<div class="result">الإجابة النموذجية'+math(graded.reference.answer)+'</div>':'')+'</article>';
+    return '<p class="muted">اختر إجابة واحدة لكل سؤال، ثم اضغط «سلّم الاختبار».</p>'+
+      score+'<form id="quiz-form" novalidate><div class="grid two">'+Quiz.questions.map(q=>{
+        const graded=report?.feedback.find(r=>r.key===q.key);
+        const title=q.key==='ب'?'المقالي ب':'السؤال '+q.key;
+        return '<fieldset class="paper quiz-question"><legend>'+esc(title+' · '+q.topic)+'</legend><p>'+esc(q.prompt)+'</p>'+math(q.expr)+
+          q.options.map((choice,i)=>'<label class="quiz-choice"><input type="radio" name="quiz-'+q.key+'" id="quiz-'+q.key+(i?'-'+i:'')+'" data-quiz-answer="'+q.key+'" value="'+i+'"'+
+            (state.quizAnswers.get(q.key)===String(i)?' checked':'')+(report?' disabled':'')+'><span>'+['أ','ب','ج'][i]+'</span>'+math(choice)+'</label>').join('')+
+          (graded?'<div class="result"><strong>'+(graded.correct?'إجابتك صحيحة':'الإجابة الصحيحة هي '+['أ','ب','ج'][q.correct])+'</strong>'+math(q.options[q.correct])+'<p>'+esc(q.why)+'</p></div>':'')+'</fieldset>';
       }).join('')+'</div><p id="quiz-message" class="error" role="alert"></p><div class="row calc-actions">'+
       (report?'<button class="primary" type="button" data-retry-quiz>أعد الاختبار</button>':
         '<button class="primary" type="submit">سلّم الاختبار</button>')+'</div></form>';
