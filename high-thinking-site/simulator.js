@@ -77,23 +77,38 @@ const deskMemory=new Map();
 class LessonDesk extends HTMLElement {
   connectedCallback(){
     const lesson=this.getAttribute('lesson');
-    if(!deskMemory.has(lesson)) deskMemory.set(lesson,{keys:[],ans:[0,0],message:'',done:false});
+    if(!deskMemory.has(lesson)) deskMemory.set(lesson,{keys:[],ans:[0,0],mode:'COMP',menu:false,message:'',done:false});
     const state=deskMemory.get(lesson);
     const keys=['AC','DEL','(',')','Ans','7','8','9','÷','√','4','5','6','×','^','1','2','3','−','i','0','.','+','='];
     const labels={AC:'مسح الشاشة',DEL:'حذف آخر رمز',Ans:'الناتج السابق','^':'رفع إلى أس','√':'جذر تربيعي','=':'يساوي'};
-    this.innerHTML='<div class="desk" role="group" aria-label="محاكي الحاسبة العلمية"><div class="lcd" dir="ltr"><div class="entry"></div><output aria-live="polite"></output></div><div class="pad" dir="ltr">'+keys.map(k=>'<button type="button" data-k="'+k+'" aria-label="'+(labels[k]||k)+'">'+k+'</button>').join('')+'</div></div>';
+    this.innerHTML='<div class="desk" role="group" aria-label="محاكي الحاسبة العلمية"><div class="lcd" dir="ltr"><strong class="desk-mode"></strong><div class="entry"></div><output aria-live="polite"></output></div><div class="desk-modes"><button type="button" data-k="MODE" aria-expanded="false">MODE</button><span hidden><button type="button" data-k="COMP">1 · COMP</button> <button type="button" data-k="CMPLX">2 · CMPLX</button></span></div><div class="pad" dir="ltr">'+keys.map(k=>'<button type="button" data-k="'+k+'" aria-label="'+(labels[k]||k)+'">'+k+'</button>').join('')+'</div></div>';
     const draw=()=>{
+      this.querySelector('.desk-mode').textContent=state.mode;
+      this.querySelector('.desk-modes span').hidden=!state.menu;
+      this.querySelector('[data-k="MODE"]').setAttribute('aria-expanded',String(state.menu));
       this.querySelector('.entry').textContent=state.keys.join('')||'0';
-      this.querySelector('output').textContent=state.message;
+      this.querySelector('output').textContent=state.menu?'اختر 1 للحساب العادي أو 2 للأعداد المركبة.':state.message;
     };
     this.onclick=e=>{
       const k=e.target.closest('[data-k]')?.dataset.k;
       if(!k)return;
-      if(k==='AC'){state.keys=[];state.done=false;state.message='';}
+      if(k==='MODE'){state.menu=!state.menu;}
+      else if(state.menu){
+        if(['COMP','CMPLX','1','2'].includes(k)){
+          const next=['CMPLX','2'].includes(k)?'CMPLX':'COMP';
+          if(next!==state.mode){state.keys=[];state.done=false;state.ans=[0,0];}
+          state.mode=next;state.menu=false;state.message='';
+          this.querySelector('[data-k="MODE"]').focus();
+        }else if(k==='AC'){state.menu=false;}
+      }
+      else if(k==='i'&&state.mode==='COMP'){state.message='اضغط MODE ثم اختر CMPLX لإدخال i.';}
+      else if(k==='AC'){state.keys=[];state.done=false;state.message='';}
       else if(k==='DEL'){state.keys.pop();state.done=false;state.message='';}
       else if(k==='='){
         if(state.done)return;
-        try{state.ans=DeskMath.solve(state.keys.join(''),state.ans);state.message=DeskMath.display(state.ans);state.done=true;}
+        try{const value=DeskMath.solve(state.keys.join(''),state.ans);
+          if(value[1]!==0&&state.mode==='COMP')throw Error('للناتج التخيلي اضغط MODE ثم اختر CMPLX.');
+          state.ans=value;state.message=DeskMath.display(state.ans);state.done=true;}
         catch(error){state.message=error.message;state.done=false;}
       }else{
         if(state.done)state.keys=['+','−','×','÷','^'].includes(k)?['Ans']:[];

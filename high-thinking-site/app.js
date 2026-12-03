@@ -10,7 +10,7 @@ const App=(()=>{
   const allBook=mixedItems();
   const state={
     name:'',view:'home',tab:0,method:0,drafts:new Map(),attempted:new Set(),
-    results:new Map(),busy:new Set(),analysisChoice:new Map(),calc:new Map(),
+    results:new Map(),busy:new Set(),analysisChoice:new Map(),
     generated:[],mistakes:new Map(),quizAnswers:new Map(),quizReport:null
   };
   const currentLesson=()=>LESSONS.find(lesson=>lesson.id===state.view)||null;
@@ -33,10 +33,6 @@ const App=(()=>{
     return '<div class="formula-table"><table dir="ltr" aria-label="جدول القسمة التركيبية"><tbody>'+
       row('المعاملات، r = '+esc(M.fmt(out.r)),coefficients)+row('الضرب',products)+row('الجمع',sums)+
       '</tbody></table></div>';
-  }
-  function output(out){
-    return math(out.expr)+steps(out.steps)+(out.table?table(out):'')+
-      '<div class="result"><strong>الناتج</strong>'+math(out.answer)+'</div>';
   }
   function draft(key){
     if(!state.drafts.has(key))state.drafts.set(key,{work:'',answer:''});
@@ -144,8 +140,8 @@ const App=(()=>{
   function desk(lesson){
     const complex=lesson.id==='complex';
     return '<article class="paper desk-panel"><div><h2>محاكي الحاسبة العلمية</h2><p>اضغط الأزرار بالترتيب من اليسار إلى اليمين، ثم اضغط زر المساواة.</p>'+
-      (complex?'<p>جرّب تمرين 2A. اكتب ثلاثة ثم زر i، واضرب في أربعة ثم i مرة ثانية.</p>'+math('3i\\times4i=-12'):
-        '<p>جرّب تمرين 2A. ابدأ بالمعامل الأول واحسب السطر الأول. في السطر الثاني اضغط Ans لاستعمال نتيجة السطر السابق.</p>'+
+      (complex?'<p><bdi>MODE</bdi> يفتح قائمة الأوضاع. اختر <bdi>CMPLX</bdi>، وهو وضع الأعداد المركبة. عندما يظهر اسمه أعلى الشاشة، جرّب تمرين 2A. اكتب ثلاثة ثم زر i، واضرب في أربعة ثم i مرة ثانية.</p>'+math('3i\\times4i=-12'):
+        '<p>استخدم الوضع العادي <bdi>COMP</bdi> لهذا الدرس. جرّب تمرين 2A. ابدأ بالمعامل الأول واحسب السطر الأول. في السطر الثاني اضغط Ans لاستعمال نتيجة السطر السابق.</p>'+
         math('1\\times3+7=10')+'<br>'+math('\\mathrm{Ans}\\times3-30=0'))+
       '<p class="muted">زر DEL يحذف آخر رمز. زر AC يمسح الشاشة. زر Ans يسترجع آخر نتيجة.</p></div><lesson-desk lesson="'+lesson.id+'"></lesson-desk></article>';
   }
@@ -153,12 +149,10 @@ const App=(()=>{
     const out=build(lesson.sample);
     const visual=lesson.id==='complex'?cycle():table(out);
     const visualTitle=lesson.id==='complex'?'دورة قوى الوحدة التخيلية':'صفوف القسمة التركيبية';
-    const methods=['الطريقة اليدوية','الحاسبة العلمية','أداة الموقع'];
+    const methods=['الطريقة اليدوية','الحاسبة العلمية'];
     const panels=[
       math(out.expr)+steps(out.steps)+'<div class="result">'+math(out.answer)+'</div>',
-      steps(lesson.science)+desk(lesson),
-      '<p>تستخدم أداة الموقع القيم نفسها وتعرض كل خطوة.</p>'+output(out)+
-        '<button type="button" class="plain" data-sample>جرّب القيم في الحاسبة</button>'
+      steps(lesson.science)+desk(lesson)
     ];
     return firstSteps(lesson)+sheetExamples(lesson)+'<div class="study"><article class="paper"><h2>الفكرة والقاعدة</h2><p>'+esc(lesson.intro)+'</p>'+
       '<div class="rule"><strong>القاعدة</strong>'+math(lesson.rule)+'</div>'+steps(lesson.facts)+'</article>'+
@@ -256,85 +250,6 @@ const App=(()=>{
       state.busy.delete(key);
       syncExercise(key);
     }
-  }
-
-  function calcState(lesson){
-    if(!state.calc.has(lesson.id)){
-      state.calc.set(lesson.id,{
-        mode:'binary',input:{a:'2',b:'4',c:'9',d:'-3',op:'mul',exponent:'31',radicand:'-27',coeff:'2, -13, 26, -24',r:'4'},
-        outputs:new Map()
-      });
-    }
-    return state.calc.get(lesson.id);
-  }
-  const field=(name,label,value,mode='decimal')=>'<label>'+label+
-    '<input name="'+name+'" inputmode="'+mode+'" dir="ltr" value="'+esc(value)+'" required></label>';
-  const choices=(values,current)=>values.map(([v,label])=>'<option value="'+v+'"'+(v===current?' selected':'')+'>'+label+'</option>').join('');
-  function calculator(lesson){
-    const saved=calcState(lesson), input=saved.input;
-    let controls='';
-    if(lesson.id==='division'){
-      controls='<div class="full">'+field('coeff','المعاملات مرتّبة، افصلها بفواصل',input.coeff,'text')+'</div>'+field('r','قيمة r',input.r);
-    }else{
-      controls='<label class="full">نوع الحساب<select id="calc-mode">'+choices([
-        ['binary','عملية على عددين مركبين'],['power','قوى i'],['root','جذر عدد سالب']
-      ],saved.mode)+'</select></label>';
-      if(saved.mode==='power')controls+=field('exponent','الأس',input.exponent,'numeric');
-      else if(saved.mode==='root')controls+=field('radicand','العدد السالب تحت الجذر',input.radicand,'numeric');
-      else{
-        controls+=field('a','حقيقي العدد الأول',input.a)+field('b','تخيلي العدد الأول',input.b)+
-          field('c','حقيقي العدد الثاني',input.c)+field('d','تخيلي العدد الثاني',input.d)+
-          '<label class="full">العملية<select name="op">'+choices([['add','جمع'],['sub','طرح'],['mul','ضرب'],['div','قسمة']],input.op)+'</select></label>';
-      }
-    }
-    const description=lesson.id==='division'
-      ?'<p>أدخل صفرًا لكل حد غائب. القيمة '+math('r')+' تجعل المقسوم عليه يساوي صفرًا.</p>'
-      :'<p>اختر العملية أو اختبر قوى الوحدة التخيلية والجذور السالبة.</p>';
-    const result=saved.outputs.get(saved.mode);
-    return desk(lesson)+'<article class="paper"><h2>أداة '+esc(lesson.title)+'</h2>'+description+
-      '<form id="calc-form" novalidate><div class="form-grid">'+controls+'</div>'+
-      '<div class="row calc-actions"><button class="primary" type="submit">احسب</button>'+
-      '<button class="plain" type="button" data-reset-calc>إعادة الضبط</button></div></form>'+
-      '<div id="calc-output" role="status">'+(result?result.error?'<p class="error">'+esc(result.error)+'</p>':output(result):'')+'</div></article>';
-  }
-  function numeric(raw){
-    const value=LocalAnswers.normalize(raw);
-    if(!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(value)||Math.abs(Number(value))>1000000){
-      throw new Error('أدخل عددًا صالحًا بين −1000000 و1000000.');
-    }
-    return Number(value);
-  }
-  function calculate(lesson,form){
-    const saved=calcState(lesson);
-    Object.assign(saved.input,Object.fromEntries(new FormData(form)));
-    const input=saved.input;
-    let result;
-    try{
-      if(lesson.id==='division')result=M.divide(LocalAnswers.normalize(input.coeff).split(/[,;]/).map(numeric),numeric(input.r));
-      else if(saved.mode==='power')result=M.power(numeric(input.exponent));
-      else if(saved.mode==='root')result=M.negativeRoot(numeric(input.radicand));
-      else result=M.complex(...['a','b','c','d'].map(key=>numeric(input[key])),input.op);
-    }catch(error){result={error:error.message};}
-    saved.outputs.set(saved.mode,result);
-    const target=$('calc-output');
-    target.innerHTML=result.error?'<p class="error">'+esc(result.error)+'</p>':output(result);
-    typeset(target);
-  }
-
-  function seedCalculator(lesson){
-    const saved=calcState(lesson);
-    if(lesson.id==='complex'){
-      const [a,b,c,d]=lesson.sample.args;
-      Object.assign(saved.input,{a:String(a),b:String(b),c:String(c),d:String(d),op:lesson.sample.op});
-      saved.mode='binary';
-    }else{
-      const [coeff,r]=lesson.sample.args;
-      Object.assign(saved.input,{coeff:coeff.join(', '),r:String(r)});
-    }
-    saved.outputs.set(saved.mode,build(lesson.sample));
-    state.tab=3;
-    render();
-    $('tab-3').focus({preventScroll:true});
   }
 
   function quiz(){
@@ -442,7 +357,7 @@ const App=(()=>{
     if(!state.name)return;
     if(lesson){
       const body=[()=>learn(lesson),()=>practiceItems(lesson).map(item=>exercise(lesson,item)).join(''),
-        ()=>analysisPanel(lesson),()=>calculator(lesson)][state.tab]();
+        ()=>analysisPanel(lesson),()=>desk(lesson)][state.tab]();
       view.innerHTML=layout(lesson.number+' '+lesson.title,lesson.summary,lessonTabs,body);
     }else if(state.view==='review'){
       const body=[quiz,practice,mistakes,cards,solutions][state.tab]();
@@ -492,11 +407,6 @@ const App=(()=>{
       state.method=Number(button.dataset.method);
       render();
       $('view').querySelector('[data-method="'+state.method+'"]').focus({preventScroll:true});
-    }else if(button.hasAttribute('data-sample'))seedCalculator(currentLesson());
-    else if(button.hasAttribute('data-reset-calc')){
-      state.calc.delete(currentLesson().id);
-      render();
-      $('view').querySelector('[data-reset-calc]').focus({preventScroll:true});
     }else if(button.hasAttribute('data-retry-quiz')){
       state.quizAnswers.clear();
       state.quizReport=null;
@@ -530,18 +440,13 @@ const App=(()=>{
       const key=exerciseForm.dataset.exercise;
       draft(key)[field.name]=field.value;
       if(state.results.delete(key))exerciseForm.querySelector('[data-feedback]').innerHTML='';
-    }else if(field.form?.id==='calc-form'&&field.name){
-      calcState(currentLesson()).input[field.name]=field.value;
+    
     }
   });
   $('view').addEventListener('change',event=>{
     const {target}=event;
     const lesson=currentLesson();
-    if(target.id==='calc-mode'){
-      calcState(lesson).mode=target.value;
-      render();
-      $('calc-mode').focus({preventScroll:true});
-    }else if(target.id==='analysis-choice'){
+    if(target.id==='analysis-choice'){
       state.analysisChoice.set(lesson.id,target.value);
       render();
       $('analysis-choice').focus({preventScroll:true});
@@ -549,14 +454,12 @@ const App=(()=>{
       const selected=LESSONS.find(item=>item.id===target.dataset.mistake), choice=Number(target.value);
       state.mistakes.set(selected.id,choice);
       $('view').querySelector('[data-mistake-result="'+selected.id+'"]').textContent=mistakeMessage(selected,choice);
-    }else if(target.form?.id==='calc-form'&&target.name){
-      calcState(lesson).input[target.name]=target.value;
+    
     }
   });
   $('view').addEventListener('submit',event=>{
     event.preventDefault();
     if(event.target.id==='quiz-form')gradeQuiz();
-    else if(event.target.id==='calc-form')calculate(currentLesson(),event.target);
     else if(event.target.dataset.exercise)void analyze(event.target.dataset.exercise);
   });
 
